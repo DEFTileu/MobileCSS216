@@ -52,11 +52,22 @@ class GeneratorViewModel(
     private val escalations = savedStateHandle.getStateFlow(KEY_ESCALATIONS, 0)
     private val isGenerating = MutableStateFlow(false)
 
+    /** Newest excuse, shown immediately while it is still being written to the database. */
+    private val pending = MutableStateFlow<GeneratedExcuse?>(null)
+
     /** Last excuse produced in this session, used to avoid repeats and to escalate. */
     private var lastGenerated: GeneratedExcuse? = null
 
-    val uiState: StateFlow<GeneratorUiState> = combine(
+    private val displayedExcuse = combine(
         currentId.flatMapLatest { id -> if (id == NO_ID) flowOf(null) else repository.observeExcuse(id) },
+        pending,
+    ) { stored, newest ->
+        // Until the stored row catches up with the newest excuse, show the newest one directly.
+        if (newest != null && stored?.text != newest.text) newest.toTransientRecord() else stored
+    }
+
+    val uiState: StateFlow<GeneratorUiState> = combine(
+        displayedExcuse,
         absurdity,
         escalations,
         isGenerating,
@@ -98,6 +109,7 @@ class GeneratorViewModel(
     }
 
     fun toggleFavorite() {
+        if (isGenerating.value) return
         viewModelScope.launch {
             val id = currentId.value.takeIf { it != NO_ID } ?: return@launch
             val record = repository.observeExcuse(id).first() ?: return@launch
@@ -112,8 +124,9 @@ class GeneratorViewModel(
             try {
                 val previous = lastGenerated ?: restoredExcuse()
                 val excuse = create(previous)
-                val id = repository.saveToHistory(excuse)
                 lastGenerated = excuse
+                pending.value = excuse
+                val id = repository.saveToHistory(excuse)
                 savedStateHandle[KEY_ABSURDITY] = excuse.absurdity
                 savedStateHandle[KEY_EXCUSE_ID] = id
             } finally {
@@ -127,6 +140,17 @@ class GeneratorViewModel(
         val record = repository.observeExcuse(id).first() ?: return null
         return GeneratedExcuse(record.text, record.categoryId, record.tone, record.absurdity)
     }
+
+    private fun GeneratedExcuse.toTransientRecord() = ExcuseRecord(
+        id = NO_ID,
+        text = text,
+        categoryId = categoryId,
+        tone = tone,
+        absurdity = absurdity,
+        createdAt = System.currentTimeMillis(),
+        isFavorite = false,
+        inHistory = true,
+    )
 
     private companion object {
         const val NO_ID = -1L

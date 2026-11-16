@@ -9,6 +9,9 @@ import com.excuselab.app.domain.model.Tone
 import com.excuselab.app.feature.generator.GeneratorViewModel
 import com.excuselab.app.testing.FakeExcuseDao
 import com.excuselab.app.testing.MainDispatcherRule
+import com.excuselab.app.domain.model.GeneratedExcuse
+import com.excuselab.app.domain.repository.ExcuseRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -126,5 +129,39 @@ class GeneratorViewModelTest {
 
         assertEquals(excuseId, restored.uiState.value.excuse!!.id)
         assertEquals(1, repository.observeHistory().first().size)
+    }
+
+    @Test
+    fun excuseIsShownBeforeDatabaseSaveCompletes() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val slow = object : ExcuseRepository by repository {
+            override suspend fun saveToHistory(excuse: GeneratedExcuse): Long {
+                gate.await()
+                return repository.saveToHistory(excuse)
+            }
+        }
+        val viewModel = GeneratorViewModel(
+            SavedStateHandle(
+                mapOf(
+                    Destinations.ARG_CATEGORY_ID to "task",
+                    Destinations.ARG_TONE to Tone.CASUAL.name,
+                    Destinations.ARG_ABSURDITY to 1,
+                ),
+            ),
+            slow,
+            ExcuseGenerator(random = Random(1)),
+        )
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        val whileSaving = viewModel.uiState.value
+        assertNotNull(whileSaving.excuse)
+        assertTrue(whileSaving.isGenerating)
+
+        gate.complete(Unit)
+
+        val saved = viewModel.uiState.value
+        assertFalse(saved.isGenerating)
+        assertEquals(whileSaving.excuse!!.text, saved.excuse!!.text)
+        assertTrue(saved.excuse!!.id > 0)
     }
 }

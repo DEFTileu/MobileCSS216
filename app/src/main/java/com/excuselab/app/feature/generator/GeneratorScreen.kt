@@ -101,7 +101,7 @@ fun GeneratorScreen(
         topBar = {
             ExcuseLabTopBar(title = state.category.title, onBack = onBack) {
                 val favorite = state.excuse?.isFavorite == true
-                IconButton(onClick = viewModel::toggleFavorite, enabled = state.excuse != null) {
+                IconButton(onClick = viewModel::toggleFavorite, enabled = state.excuse != null && !state.isGenerating) {
                     Icon(
                         if (favorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                         contentDescription = if (favorite) "Remove from favorites" else "Save to favorites",
@@ -154,7 +154,7 @@ fun GeneratorScreen(
                         viewModel.toggleFavorite()
                         notify(if (wasFavorite) "Removed from favorites" else "Saved to favorites")
                     },
-                    enabled = excuse != null,
+                    enabled = excuse != null && !state.isGenerating,
                     modifier = Modifier.weight(1f),
                 )
                 TonalActionButton(
@@ -221,7 +221,7 @@ private fun ExcuseStage(state: GeneratorUiState, modifier: Modifier = Modifier) 
         Box(Modifier.fillMaxWidth().padding(24.dp)) {
             AnimatedContent(
                 targetState = state.excuse,
-                contentKey = { it?.id },
+                contentKey = { it?.text },
                 transitionSpec = {
                     (slideInVertically(spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow)) { it / 3 } +
                         fadeIn(tween(220)) + scaleIn(initialScale = 0.92f))
