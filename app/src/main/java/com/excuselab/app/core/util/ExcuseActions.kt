@@ -26,5 +26,9 @@ object ExcuseActions {
     }
 
     fun relativeTime(timestamp: Long, now: Long = System.currentTimeMillis()): String =
-        DateUtils.getRelativeTimeSpanString(timestamp, now, DateUtils.MINUTE_IN_MILLIS).toString()
+        if (now - timestamp < DateUtils.MINUTE_IN_MILLIS) {
+            "Just now"
+        } else {
+            DateUtils.getRelativeTimeSpanString(timestamp, now, DateUtils.MINUTE_IN_MILLIS).toString()
+        }
 }
