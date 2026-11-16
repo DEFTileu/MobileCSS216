@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">ExcuseLab</string>
+    <string name="tagline">Every problem deserves a ridiculous excuse.</string>
+    <string name="share_chooser_title">Share your excuse</string>
+</resources>
