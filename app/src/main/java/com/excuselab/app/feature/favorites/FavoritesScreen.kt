@@ -9,8 +9,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -72,7 +74,15 @@ fun FavoritesScreen(
                         onShare = { ExcuseActions.share(context, excuse.text) },
                         onRemove = {
                             viewModel.remove(excuse.id)
-                            scope.launch { snackbar.showSnackbar("Removed from favorites") }
+                            scope.launch {
+                                snackbar.currentSnackbarData?.dismiss()
+                                val result = snackbar.showSnackbar(
+                                    message = "Removed from favorites",
+                                    actionLabel = "Undo",
+                                    duration = SnackbarDuration.Long,
+                                )
+                                if (result == SnackbarResult.ActionPerformed) viewModel.undoRemove(excuse)
+                            }
                         },
                         modifier = Modifier.animateItem(),
                     )

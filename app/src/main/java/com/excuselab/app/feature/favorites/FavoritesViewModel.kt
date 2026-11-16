@@ -24,4 +24,9 @@ class FavoritesViewModel(private val repository: ExcuseRepository) : ViewModel()
     fun remove(id: Long) {
         viewModelScope.launch { repository.setFavorite(id, false) }
     }
+
+    /** Re-adds a favorite removed a moment ago, even if its row had already been pruned. */
+    fun undoRemove(record: ExcuseRecord) {
+        viewModelScope.launch { repository.restore(record.copy(isFavorite = true)) }
+    }
 }

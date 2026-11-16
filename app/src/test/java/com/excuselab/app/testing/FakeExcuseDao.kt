@@ -24,6 +24,11 @@ class FakeExcuseDao : ExcuseDao {
         return id
     }
 
+    override suspend fun upsert(entity: ExcuseEntity) {
+        rows.value = rows.value.filterNot { it.id == entity.id } + entity
+        if (entity.id >= nextId) nextId = entity.id + 1
+    }
+
     override fun observe(id: Long): Flow<ExcuseEntity?> = rows.map { list -> list.firstOrNull { it.id == id } }
     override fun observeHistory(): Flow<List<ExcuseEntity>> = rows.map { list -> sorted(list.filter { it.inHistory }) }
     override fun observeFavorites(): Flow<List<ExcuseEntity>> = rows.map { list -> sorted(list.filter { it.isFavorite }) }

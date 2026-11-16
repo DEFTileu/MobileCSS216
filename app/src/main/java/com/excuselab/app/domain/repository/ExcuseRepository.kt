@@ -14,6 +14,9 @@ interface ExcuseRepository {
     fun observeLatest(): Flow<ExcuseRecord?>
 
     suspend fun setFavorite(id: Long, favorite: Boolean)
+
+    /** Puts a record back exactly as it was (used to undo removals). */
+    suspend fun restore(record: ExcuseRecord)
     suspend fun clearHistory()
     suspend fun clearAll()
 }

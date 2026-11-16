@@ -30,6 +30,19 @@ class OfflineExcuseRepository(
     override fun observeLatest(): Flow<ExcuseRecord?> = dao.observeLatest().map { it?.toRecord() }
 
     override suspend fun setFavorite(id: Long, favorite: Boolean) = dao.setFavorite(id, favorite)
+    override suspend fun restore(record: ExcuseRecord) = dao.upsert(
+        ExcuseEntity(
+            id = record.id,
+            text = record.text,
+            categoryId = record.categoryId,
+            tone = record.tone.name,
+            absurdity = record.absurdity,
+            createdAt = record.createdAt,
+            isFavorite = record.isFavorite,
+            inHistory = record.inHistory,
+        ),
+    )
+
     override suspend fun clearHistory() = dao.clearHistory()
     override suspend fun clearAll() = dao.deleteAll()
 }

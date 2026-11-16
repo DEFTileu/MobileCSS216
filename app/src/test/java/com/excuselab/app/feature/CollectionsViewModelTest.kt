@@ -57,6 +57,26 @@ class CollectionsViewModelTest {
     }
 
     @Test
+    fun undoRestoresFavoriteEvenAfterRowWasPruned() = runTest {
+        val id = save("only a favorite")
+        repository.setFavorite(id, true)
+        repository.clearHistory()
+        val viewModel = FavoritesViewModel(repository)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        val record = viewModel.uiState.value.favorites.single()
+
+        viewModel.remove(id)
+        assertTrue(viewModel.uiState.value.favorites.isEmpty())
+        assertTrue(repository.observeExcuse(id).first() == null)
+
+        viewModel.undoRemove(record)
+        val restored = viewModel.uiState.value.favorites.single()
+        assertEquals(id, restored.id)
+        assertEquals("only a favorite", restored.text)
+        assertFalse(restored.inHistory)
+    }
+
+    @Test
     fun historyGroupsByDayNewestFirst() = runTest {
         val day = 86_400_000L
         save("old", at = 0)

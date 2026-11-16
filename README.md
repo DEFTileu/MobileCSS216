@@ -26,7 +26,7 @@ ExcuseLab is a native Android app that generates funny, creative and increasingl
 - **No immediate repeats**: "Again" never returns the excuse you are looking at when another one exists.
 - **Surprise me**: random situation using your last tone and absurdity.
 - **Copy** to clipboard and **share** through the Android Sharesheet.
-- **Favorites** and **history** stored in Room. Both survive restarts; clearing history keeps favorites.
+- **Favorites** and **history** stored in Room. Both survive restarts; clearing history keeps favorites, and removing a favorite can be undone from the snackbar.
 - **History** grouped by day, with a detail screen for every excuse.
 - **Settings**: Light / Dark / System theme (stored in DataStore), clear all data with confirmation, and About with the app version.
 - Animated results (bouncy slide-in, shake on Make It Worse, rubber-stamp absurdity label), screen transitions, press feedback on buttons, edge-to-edge layout, dark mode, and TalkBack labels.
@@ -131,11 +131,11 @@ Or press **Run ▶** in Android Studio.
 ./gradlew testDebugUnitTest
 ```
 
-41 JVM unit tests covering:
+43 JVM unit tests covering:
 
 - **Generator**: category selection, tone frames, absurdity levels, no consecutive duplicates (including a deliberately stuck random source), Make It Worse, escalation past level 5, fallbacks, clamping, catalog extension, seeded determinism.
-- **Repository**: history ordering, favorites, clearing history keeps favorites, orphan cleanup, clear all.
-- **ViewModels**: generator state and restoration after process death, category argument and remembered settings, favorites, history grouping/clearing, home, settings.
+- **Repository**: history ordering, favorites, clearing history keeps favorites, orphan cleanup, clear all, undo of a removed favorite.
+- **ViewModels**: generator state, instant display before the database write, restoration after process death, category argument and remembered settings, favorites, history grouping/clearing, home, settings.
 
 Instrumented navigation tests (needs a running emulator or device):
 
@@ -175,6 +175,5 @@ Static analysis:
 
 - Excuses are English only, and the UI strings are mostly in Kotlin rather than `strings.xml`, so localization would need a pass first.
 - Template content is fixed at build time; there is no in-app template editor or import.
-- Removing a favorite has no undo.
 - The instrumented UI tests run against the real app database, so they share data with the debug app on the same device.
 - Layout is tuned for phones; tablets use the same single-column screens (the home grid does adapt its column count).
