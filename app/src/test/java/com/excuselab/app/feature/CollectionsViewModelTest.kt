@@ -1,0 +1,148 @@
+package com.excuselab.app.feature
+
+import com.excuselab.app.data.repository.InMemoryExcuseRepository
+import com.excuselab.app.domain.model.ExcuseRecord
+import com.excuselab.app.domain.model.GeneratedExcuse
+import com.excuselab.app.domain.model.ThemeMode
+import com.excuselab.app.domain.model.Tone
+import com.excuselab.app.feature.favorites.FavoritesViewModel
+import com.excuselab.app.feature.history.HistoryViewModel
+import com.excuselab.app.feature.home.HomeViewModel
+import com.excuselab.app.feature.settings.SettingsViewModel
+import com.excuselab.app.testing.FakePreferencesRepository
+import com.excuselab.app.testing.MainDispatcherRule
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import java.time.LocalDate
+import java.time.ZoneOffset
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class CollectionsViewModelTest {
+
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private var clock = 0L
+    private val repository = InMemoryExcuseRepository { clock }
+    private val preferences = FakePreferencesRepository()
+
+    private suspend fun save(text: String, at: Long = clock): Long {
+        clock = at
+        return repository.saveToHistory(GeneratedExcuse(text, "task", Tone.CASUAL, 2))
+    }
+
+    @Test
+    fun favoritesListsOnlyFavoritesAndRemoves() = runTest {
+        val keep = save("keep")
+        save("skip")
+        repository.setFavorite(keep, true)
+        val viewModel = FavoritesViewModel(repository)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        assertFalse(viewModel.uiState.value.isLoading)
+        assertEquals(listOf("keep"), viewModel.uiState.value.favorites.map { it.text })
+
+        viewModel.remove(keep)
+        assertTrue(viewModel.uiState.value.favorites.isEmpty())
+    }
+
+    @Test
+    fun undoRestoresFavoriteEvenAfterRowWasPruned() = runTest {
+        val id = save("only a favorite")
+        repository.setFavorite(id, true)
+        repository.clearHistory()
+        val viewModel = FavoritesViewModel(repository)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        val record = viewModel.uiState.value.favorites.single()
+
+        viewModel.remove(id)
+        assertTrue(viewModel.uiState.value.favorites.isEmpty())
+        assertTrue(repository.observeExcuse(id).first() == null)
+
+        viewModel.undoRemove(record)
+        val restored = viewModel.uiState.value.favorites.single()
+        assertEquals(id, restored.id)
+        assertEquals("only a favorite", restored.text)
+        assertFalse(restored.inHistory)
+    }
+
+    @Test
+    fun historyGroupsByDayNewestFirst() = runTest {
+        val day = 86_400_000L
+        save("old", at = 0)
+        save("new", at = day + 10)
+        save("newer", at = day + 20)
+        val viewModel = HistoryViewModel(repository, ZoneOffset.UTC)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        val days = viewModel.uiState.value.days
+        assertEquals(listOf(LocalDate.of(1970, 1, 2), LocalDate.of(1970, 1, 1)), days.map { it.date })
+        assertEquals(listOf("newer", "new"), days.first().excuses.map { it.text })
+    }
+
+    @Test
+    fun clearingHistoryEmptiesItButKeepsFavorites() = runTest {
+        val favorite = save("favorite")
+        save("other")
+        repository.setFavorite(favorite, true)
+        val viewModel = HistoryViewModel(repository, ZoneOffset.UTC)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        viewModel.clearHistory()
+
+        assertTrue(viewModel.uiState.value.isEmpty)
+        assertEquals(1, repository.observeFavorites().first().size)
+    }
+
+    @Test
+    fun historyCanToggleFavorite() = runTest {
+        save("toggle me")
+        val viewModel = HistoryViewModel(repository, ZoneOffset.UTC)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        val record: ExcuseRecord = viewModel.uiState.value.days.single().excuses.single()
+
+        viewModel.toggleFavorite(record)
+
+        assertTrue(viewModel.uiState.value.days.single().excuses.single().isFavorite)
+    }
+
+    @Test
+    fun homeShowsLatestExcuseAndFavoriteCount() = runTest {
+        save("older", at = 1)
+        val latest = save("latest", at = 2)
+        repository.setFavorite(latest, true)
+        val viewModel = HomeViewModel(repository, preferences)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        val state = viewModel.uiState.value
+        assertEquals("latest", state.latest?.text)
+        assertEquals(1, state.favoriteCount)
+        assertEquals(8, state.categories.size)
+        assertNotNull(viewModel.surpriseCategory())
+    }
+
+    @Test
+    fun settingsChangesThemeAndClearsData() = runTest {
+        val id = save("bye")
+        repository.setFavorite(id, true)
+        val viewModel = SettingsViewModel(repository, preferences)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.themeMode.collect {} }
+
+        viewModel.setThemeMode(ThemeMode.DARK)
+        assertEquals(ThemeMode.DARK, viewModel.themeMode.value)
+
+        viewModel.clearAllData()
+        assertTrue(repository.observeHistory().first().isEmpty())
+        assertTrue(repository.observeFavorites().first().isEmpty())
+        assertEquals(ThemeMode.SYSTEM, viewModel.themeMode.value)
+    }
+}
