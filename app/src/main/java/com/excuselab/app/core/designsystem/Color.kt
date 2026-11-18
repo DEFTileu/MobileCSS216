@@ -2,27 +2,6 @@ package com.excuselab.app.core.designsystem
 
 import androidx.compose.ui.graphics.Color
 
-// Brand palette: hot coral, sunshine yellow and grape. Everything else derives from these.
-internal val Coral = Color(0xFFFF5A36)
-internal val CoralDeep = Color(0xFFB8321A)
-internal val CoralSoft = Color(0xFFFFDAD1)
-internal val Sun = Color(0xFFFFC93C)
-internal val SunDeep = Color(0xFF7A5900)
-internal val SunSoft = Color(0xFFFFEDB8)
-internal val Grape = Color(0xFF6C4BF4)
-internal val GrapeSoft = Color(0xFFE6DEFF)
-
-internal val Cream = Color(0xFFFFFBF3)
-internal val CreamDim = Color(0xFFF6EFE3)
-internal val Ink = Color(0xFF1E1A24)
-internal val InkSoft = Color(0xFF5B5563)
-
-internal val Night = Color(0xFF15121B)
-internal val NightRaised = Color(0xFF221D2A)
-internal val NightHigh = Color(0xFF2E2838)
-internal val Mist = Color(0xFFEDE7F2)
-internal val MistSoft = Color(0xFFB9B1C3)
-
 /** A pair of colors used to tint a situation card: a soft container and readable content on it. */
 data class AccentColors(val container: Color, val content: Color)
 
