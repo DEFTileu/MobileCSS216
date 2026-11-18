@@ -53,7 +53,7 @@ fun FavoritesScreen(
             state.favorites.isEmpty() -> EmptyState(
                 emoji = "💔",
                 title = "No favorites yet",
-                message = "Tap the heart on an excuse you love and it will wait for you here.",
+                message = "Save an excuse to find it here later.",
                 actionLabel = "Make an excuse",
                 onAction = onStartGenerating,
                 modifier = Modifier.padding(padding).fillMaxSize(),
@@ -84,7 +84,7 @@ fun FavoritesScreen(
                                 if (result == SnackbarResult.ActionPerformed) viewModel.undoRemove(excuse)
                             }
                         },
-                        modifier = Modifier.animateItem(),
+                        modifier = Modifier,
                     )
                 }
             }

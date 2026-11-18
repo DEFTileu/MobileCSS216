@@ -74,8 +74,8 @@ fun HistoryScreen(
             }
             state.isEmpty -> EmptyState(
                 emoji = "🕳️",
-                title = "History is spotless",
-                message = "Every excuse you generate lands here, so you never tell the same story twice.",
+                title = "No history yet",
+                message = "Generated excuses appear here.",
                 actionLabel = "Make an excuse",
                 onAction = onStartGenerating,
                 modifier = Modifier.padding(padding).fillMaxSize(),
@@ -91,7 +91,7 @@ fun HistoryScreen(
                             dayLabel(day.date),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 12.dp).semantics { heading() }.animateItem(),
+                            modifier = Modifier.padding(top = 12.dp).semantics { heading() },
                         )
                     }
                     items(day.excuses, key = { it.id }) { excuse ->
@@ -104,7 +104,7 @@ fun HistoryScreen(
                             },
                             onShare = { ExcuseActions.share(context, excuse.text) },
                             onToggleFavorite = { viewModel.toggleFavorite(excuse) },
-                            modifier = Modifier.animateItem(),
+                            modifier = Modifier,
                         )
                     }
                 }
