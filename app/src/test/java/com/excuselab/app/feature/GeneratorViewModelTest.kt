@@ -164,4 +164,31 @@ class GeneratorViewModelTest {
         assertEquals(whileSaving.excuse!!.text, saved.excuse!!.text)
         assertTrue(saved.excuse!!.id > 0)
     }
+    @Test
+    fun failedSaveDoesNotCrashAndCanBeRetried() = runTest {
+        var failSave = true
+        val unreliable = object : ExcuseRepository by repository {
+            override suspend fun saveToHistory(excuse: GeneratedExcuse): Long {
+                if (failSave) throw java.io.IOException("Disk unavailable")
+                return repository.saveToHistory(excuse)
+            }
+        }
+        val viewModel = GeneratorViewModel(
+            SavedStateHandle(mapOf(Destinations.ARG_CATEGORY_ID to "meeting")),
+            unreliable,
+            ExcuseGenerator(random = Random(1)),
+        )
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        assertFalse(viewModel.uiState.value.isGenerating)
+        assertNotNull(viewModel.uiState.value.excuse)
+        assertTrue(repository.observeHistory().first().isEmpty())
+        assertNotNull(viewModel.uiState.value.errorMessage)
+
+        failSave = false
+        viewModel.generateAgain()
+        org.junit.Assert.assertNull(viewModel.uiState.value.errorMessage)
+        assertTrue(viewModel.uiState.value.excuse!!.id > 0)
+        assertEquals(1, repository.observeHistory().first().size)
+    }
+
 }

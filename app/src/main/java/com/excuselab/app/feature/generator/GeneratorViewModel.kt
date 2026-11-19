@@ -13,6 +13,7 @@ import com.excuselab.app.domain.model.ExcuseRequest
 import com.excuselab.app.domain.model.GeneratedExcuse
 import com.excuselab.app.domain.model.Tone
 import com.excuselab.app.domain.repository.ExcuseRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -32,6 +33,7 @@ data class GeneratorUiState(
     val isGenerating: Boolean = true,
     /** How many times "Make It Worse" was used past the maximum level. */
     val escalations: Int = 0,
+    val errorMessage: String? = null,
 ) {
     val isMaxAbsurdity: Boolean get() = absurdity >= Absurdity.MAX
 }
@@ -51,6 +53,7 @@ class GeneratorViewModel(
     private val absurdity = savedStateHandle.getStateFlow(KEY_ABSURDITY, requestedAbsurdity)
     private val escalations = savedStateHandle.getStateFlow(KEY_ESCALATIONS, 0)
     private val isGenerating = MutableStateFlow(false)
+    private val errorMessage = MutableStateFlow<String?>(null)
 
     /** Newest excuse, shown immediately while it is still being written to the database. */
     private val pending = MutableStateFlow<GeneratedExcuse?>(null)
@@ -71,13 +74,15 @@ class GeneratorViewModel(
         absurdity,
         escalations,
         isGenerating,
-    ) { excuse, level, escalationCount, generating ->
+        errorMessage,
+    ) { excuse, level, escalationCount, generating, error ->
         GeneratorUiState(
             category = category,
             tone = tone,
             absurdity = level,
             excuse = excuse,
-            isGenerating = generating || excuse == null,
+            isGenerating = generating || (excuse == null && error == null),
+            errorMessage = error,
             escalations = escalationCount,
         )
     }.stateIn(
@@ -109,7 +114,7 @@ class GeneratorViewModel(
     }
 
     fun toggleFavorite() {
-        if (isGenerating.value) return
+        if (isGenerating.value || errorMessage.value != null) return
         viewModelScope.launch {
             val id = currentId.value.takeIf { it != NO_ID } ?: return@launch
             val record = repository.observeExcuse(id).first() ?: return@launch
@@ -120,15 +125,20 @@ class GeneratorViewModel(
     private fun produce(create: (previous: GeneratedExcuse?) -> GeneratedExcuse) {
         if (isGenerating.value) return
         isGenerating.value = true
+        errorMessage.value = null
         viewModelScope.launch {
             try {
                 val previous = lastGenerated ?: restoredExcuse()
                 val excuse = create(previous)
                 lastGenerated = excuse
+                savedStateHandle[KEY_ABSURDITY] = excuse.absurdity
                 pending.value = excuse
                 val id = repository.saveToHistory(excuse)
-                savedStateHandle[KEY_ABSURDITY] = excuse.absurdity
                 savedStateHandle[KEY_EXCUSE_ID] = id
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                errorMessage.value = "Could not save this excuse. Try again."
             } finally {
                 isGenerating.value = false
             }
