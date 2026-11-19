@@ -1,6 +1,10 @@
 package com.excuselab.app
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -21,12 +25,13 @@ class ExcuseLabNavigationTest {
 
     @Test
     fun categoryArgumentReachesGeneratorAndBackReturns() {
+        compose.onNodeWithTag("situations").performScrollToNode(hasText("Missed a meeting"))
         compose.onAllNodesWithText("Missed a meeting").onFirst().performClick()
         compose.onNodeWithText("Pick a tone").assertIsDisplayed()
         compose.onNodeWithText("Missed a meeting").assertIsDisplayed()
 
         compose.onNodeWithText("Dramatic").performClick()
-        compose.onNodeWithText("Generate Excuse").performClick()
+        compose.onNodeWithText("Generate Excuse").performScrollTo().performClick()
 
         // The generator screen shows the category passed through the route and the chosen tone.
         compose.waitUntil(5_000) { compose.onAllNodesWithText("Make it worse").fetchSemanticsNodes().isNotEmpty() }
