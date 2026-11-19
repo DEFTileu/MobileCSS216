@@ -32,7 +32,6 @@ fun ExcuseDetailScreen(
                 CircularProgressIndicator()
             }
             ExcuseDetailUiState.NotFound -> EmptyState(
-                emoji = "",
                 title = "Excuse not found",
                 message = "This excuse has been removed.",
                 modifier = Modifier.fillMaxSize().padding(padding),

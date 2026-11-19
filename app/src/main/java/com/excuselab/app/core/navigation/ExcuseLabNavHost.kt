@@ -1,9 +1,7 @@
 package com.excuselab.app.core.navigation
 
-import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
@@ -20,7 +18,6 @@ import com.excuselab.app.feature.history.HistoryScreen
 import com.excuselab.app.feature.home.HomeScreen
 import com.excuselab.app.feature.settings.SettingsScreen
 
-private const val TRANSITION_MS = 320
 
 @Composable
 fun ExcuseLabNavHost(
@@ -39,10 +36,10 @@ fun ExcuseLabNavHost(
         navController = navController,
         startDestination = Destinations.HOME,
         modifier = modifier,
-        enterTransition = { slideIntoContainer(SlideDirection.Start, tween(TRANSITION_MS)) + fadeIn(tween(TRANSITION_MS)) },
-        exitTransition = { slideOutOfContainer(SlideDirection.Start, tween(TRANSITION_MS)) { it / 4 } + fadeOut(tween(TRANSITION_MS)) },
-        popEnterTransition = { slideIntoContainer(SlideDirection.End, tween(TRANSITION_MS)) { it / 4 } + fadeIn(tween(TRANSITION_MS)) },
-        popExitTransition = { slideOutOfContainer(SlideDirection.End, tween(TRANSITION_MS)) + fadeOut(tween(TRANSITION_MS)) },
+        enterTransition = { EnterTransition.None },
+        exitTransition = { ExitTransition.None },
+        popEnterTransition = { EnterTransition.None },
+        popExitTransition = { ExitTransition.None },
     ) {
         composable(Destinations.HOME) {
             HomeScreen(

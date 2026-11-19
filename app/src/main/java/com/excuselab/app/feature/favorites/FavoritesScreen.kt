@@ -51,7 +51,6 @@ fun FavoritesScreen(
                 CircularProgressIndicator()
             }
             state.favorites.isEmpty() -> EmptyState(
-                emoji = "💔",
                 title = "No favorites yet",
                 message = "Save an excuse to find it here later.",
                 actionLabel = "Make an excuse",

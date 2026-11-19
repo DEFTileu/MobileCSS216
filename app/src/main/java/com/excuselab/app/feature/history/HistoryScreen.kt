@@ -73,7 +73,6 @@ fun HistoryScreen(
                 CircularProgressIndicator()
             }
             state.isEmpty -> EmptyState(
-                emoji = "🕳️",
                 title = "No history yet",
                 message = "Generated excuses appear here.",
                 actionLabel = "Make an excuse",
