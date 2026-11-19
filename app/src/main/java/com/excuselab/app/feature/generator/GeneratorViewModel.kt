@@ -102,6 +102,11 @@ class GeneratorViewModel(
         }
     }
 
+    fun retrySave() {
+        val unsaved = pending.value ?: return
+        produce { unsaved }
+    }
+
     fun makeItWorse() {
         produce { previous ->
             if (previous == null) {

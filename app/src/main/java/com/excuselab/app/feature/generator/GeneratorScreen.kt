@@ -55,7 +55,7 @@ fun GeneratorScreen(
             }
             state.errorMessage?.let { error ->
                 Text(error, color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                Button(onClick = viewModel::generateAgain, modifier = Modifier.fillMaxWidth()) { Text("Try again") }
+                Button(onClick = viewModel::retrySave, modifier = Modifier.fillMaxWidth()) { Text("Try again") }
             }
             Button(onClick = viewModel::generateAgain, enabled = !state.isGenerating, modifier = Modifier.fillMaxWidth()) {
                 Text("Again")

@@ -184,8 +184,10 @@ class GeneratorViewModelTest {
         assertTrue(repository.observeHistory().first().isEmpty())
         assertNotNull(viewModel.uiState.value.errorMessage)
 
+        val unsavedText = viewModel.uiState.value.excuse!!.text
         failSave = false
-        viewModel.generateAgain()
+        viewModel.retrySave()
+        assertEquals(unsavedText, viewModel.uiState.value.excuse!!.text)
         org.junit.Assert.assertNull(viewModel.uiState.value.errorMessage)
         assertTrue(viewModel.uiState.value.excuse!!.id > 0)
         assertEquals(1, repository.observeHistory().first().size)
