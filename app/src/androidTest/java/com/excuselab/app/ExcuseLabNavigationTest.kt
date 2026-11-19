@@ -1,6 +1,7 @@
 package com.excuselab.app
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToNode
@@ -39,9 +40,12 @@ class ExcuseLabNavigationTest {
         compose.onNodeWithText("Dramatic").assertIsDisplayed()
 
         compose.onNodeWithContentDescription("Back").performClick()
-        compose.onNodeWithText("Pick a tone").assertIsDisplayed()
+        compose.onNodeWithText("Pick a tone").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Dramatic").assertIsSelected()
 
         compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithTag("situations").assertIsDisplayed()
+        compose.onNodeWithTag("situations").performScrollToNode(hasText("Pick your situation"))
         compose.onNodeWithText("Pick your situation").assertIsDisplayed()
     }
 
@@ -54,6 +58,8 @@ class ExcuseLabNavigationTest {
         compose.onNodeWithContentDescription("History").performClick()
         compose.onAllNodesWithText("History").onFirst().assertIsDisplayed()
         compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithTag("situations").assertIsDisplayed()
+        compose.onNodeWithTag("situations").performScrollToNode(hasText("Pick your situation"))
         compose.onNodeWithText("Pick your situation").assertIsDisplayed()
     }
 }
