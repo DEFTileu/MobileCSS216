@@ -1,49 +1,25 @@
 package com.excuselab.app.feature.settings
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.excuselab.app.BuildConfig
-import com.excuselab.app.R
 import com.excuselab.app.core.components.ConfirmDialog
 import com.excuselab.app.core.components.ExcuseLabTopBar
 import com.excuselab.app.di.AppViewModelProvider
 import com.excuselab.app.domain.model.ThemeMode
-import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
@@ -51,96 +27,44 @@ fun SettingsScreen(
 ) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     var confirmClear by rememberSaveable { mutableStateOf(false) }
-    val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-
-    Scaffold(
-        topBar = { ExcuseLabTopBar(title = "Settings", onBack = onBack) },
-        snackbarHost = { SnackbarHost(snackbar) },
-    ) { padding ->
+    Scaffold(topBar = { ExcuseLabTopBar(title = "Settings", onBack = onBack) }) { padding ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp),
+            modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            SettingsSection("Appearance") {
-                Text("Theme", style = MaterialTheme.typography.titleSmall)
-                Spacer(Modifier.height(12.dp))
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    ThemeMode.entries.forEachIndexed { index, mode ->
-                        SegmentedButton(
-                            selected = mode == themeMode,
-                            onClick = { viewModel.setThemeMode(mode) },
-                            shape = SegmentedButtonDefaults.itemShape(index, ThemeMode.entries.size),
-                        ) { Text(mode.label) }
+            Text("Appearance", style = MaterialTheme.typography.titleLarge)
+            Column(Modifier.selectableGroup()) {
+                ThemeMode.entries.forEach { mode ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                            .selectable(selected = mode == themeMode, role = Role.RadioButton, onClick = { viewModel.setThemeMode(mode) })
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = mode == themeMode, onClick = null)
+                        Text(mode.label, modifier = Modifier.padding(start = 12.dp))
                     }
                 }
             }
-
-            SettingsSection("Your data") {
-                Text(
-                    "Everything stays on this device. Clearing removes all history, favorites and preferences.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(12.dp))
-                OutlinedButton(
-                    onClick = { confirmClear = true },
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text("Clear all saved data") }
+            HorizontalDivider()
+            Text("Your data", style = MaterialTheme.typography.titleLarge)
+            Text("Excuses and preferences are saved on this device.")
+            OutlinedButton(onClick = { confirmClear = true }, modifier = Modifier.fillMaxWidth()) {
+                Text("Clear all saved data", color = MaterialTheme.colorScheme.error)
             }
-
-            SettingsSection("About") {
-                Text("🧪 ${stringResource(R.string.app_name)}", style = MaterialTheme.typography.titleLarge)
-                Text(stringResource(R.string.tagline), style = MaterialTheme.typography.bodyMedium)
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    "Works completely offline. No accounts, no tracking, no servers. Every excuse is brewed on your phone from hand-written templates.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Spacer(Modifier.height(24.dp))
+            HorizontalDivider()
+            Text("About", style = MaterialTheme.typography.titleLarge)
+            Text("ExcuseLab generates funny excuses using offline templates.")
+            Text("Version ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall)
         }
     }
-
     if (confirmClear) {
         ConfirmDialog(
             title = "Clear all data?",
-            message = "This permanently deletes your history and favorites and resets your preferences. It cannot be undone.",
+            message = "Delete history, favorites and preferences? This cannot be undone.",
             confirmLabel = "Delete everything",
-            onConfirm = {
-                confirmClear = false
-                viewModel.clearAllData()
-                scope.launch { snackbar.showSnackbar("All data cleared") }
-            },
+            onConfirm = { confirmClear = false; viewModel.clearAllData() },
             onDismiss = { confirmClear = false },
         )
-    }
-}
-
-@Composable
-private fun SettingsSection(title: String, content: @Composable () -> Unit) {
-    Text(
-        title,
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = 20.dp, bottom = 10.dp).semantics { heading() },
-    )
-    Card(
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(20.dp)) { content() }
     }
 }
