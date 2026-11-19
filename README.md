@@ -20,6 +20,19 @@ Git history records the actual authors of changes; this list describes team memb
 - Confirmation before deleting history or all saved data.
 - A visible error and retry option if the generator cannot save a result.
 
+## Screenshots
+
+<p>
+  <img src="docs/screenshots/home.png" width="180" alt="Situation list">
+  <img src="docs/screenshots/category.png" width="180" alt="Tone and absurdity settings">
+  <img src="docs/screenshots/generator.png" width="180" alt="Generated excuse">
+  <img src="docs/screenshots/generator_dark.png" width="180" alt="Generated excuse in dark mode">
+</p>
+
+## Verification
+
+Verified on 19 November 2026: debug APK and instrumented test APK build, 44 JVM tests and two Compose navigation tests on an Android 15 emulator pass. Lint passes with two tool-version update notices. Screenshots above were captured from that emulator.
+
 ## Implementation
 
 Kotlin and Jetpack Compose with standard Material 3 controls and system typography. The interface uses a blue primary color, small category color accents and simple scrolling layouts.

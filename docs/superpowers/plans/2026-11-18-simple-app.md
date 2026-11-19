@@ -20,28 +20,28 @@
 - Clear-history must preserve favorite records.
 
 ### Task 1: Standard theme and controls
-- [ ] Replace core/designsystem typography/colors/theme and simplify core/components buttons and category cards. Keep component interfaces stable until screen migration.
-- [ ] Verify assembleDebug and existing testDebugUnitTest; inspect new layout on device.
-- [ ] Commit the visual foundation.
+- [x] Replace core/designsystem typography/colors/theme and simplify core/components buttons and category cards. Keep component interfaces stable until screen migration.
+- [x] Verify assembleDebug and existing testDebugUnitTest; inspect new layout on device.
+- [x] Commit the visual foundation.
 
 ### Task 2: Home and category screens
-- [ ] Rewrite feature/home/HomeScreen.kt as a scrolling list with explicit navigation links, latest item and random generation.
-- [ ] Rewrite feature/category/CategoryScreen.kt with radio buttons, slider and Generate button. Preserve labels used in navigation tests.
-- [ ] Verify build; add device coverage for selecting a tone, passing the category and returning back.
-- [ ] Commit each screen migration independently.
+- [x] Rewrite feature/home/HomeScreen.kt as a scrolling list with explicit navigation links, latest item and random generation.
+- [x] Rewrite feature/category/CategoryScreen.kt with radio buttons, slider and Generate button. Preserve labels used in navigation tests.
+- [x] Verify build; add device coverage for selecting a tone, passing the category and returning back.
+- [x] Commit each screen migration independently.
 
 ### Task 3: Reliable, simple generator
-- [ ] Add GeneratorViewModelTest.saveFailureIsVisibleAndRetryWorks: failing save yields error, clears busy state, retry produces a stored id and clears error. Observe failure before implementing.
-- [ ] Add error state and IOException handling to GeneratorViewModel; cancellation remains uncaught.
-- [ ] Rewrite GeneratorScreen.kt with plain result card, metadata, buttons, error and retry. Preserve copy/share while saving and disable save until persisted.
-- [ ] Run targeted test then full tests and build. Commit behavior and presentation separately.
+- [x] Add GeneratorViewModelTest.saveFailureIsVisibleAndRetryWorks: failing save yields error, clears busy state, retry produces a stored id and clears error. Observe failure before implementing.
+- [x] Add error state and IOException handling to GeneratorViewModel; cancellation remains uncaught.
+- [x] Rewrite GeneratorScreen.kt with plain result card, metadata, buttons, error and retry. Preserve copy/share while saving and disable save until persisted.
+- [x] Run targeted test then full tests and build. Commit behavior and presentation separately.
 
 ### Task 4: Collections and settings
-- [ ] Simplify shared list rows, detail and settings, keeping confirmations and undo.
-- [ ] Remove obsolete animation modifiers and route transitions after all callers migrate.
-- [ ] Run existing persistence tests and navigation tests on an available emulator. Commit cohesive migrations.
+- [x] Simplify shared list rows, detail and settings, keeping confirmations and undo.
+- [x] Remove obsolete animation modifiers and route transitions after all callers migrate.
+- [x] Run existing persistence tests and navigation tests on an available emulator. Commit cohesive migrations.
 
 ### Task 5: Documentation and delivery
-- [ ] Replace outdated screenshots/docs; list real team names without invented contributions.
-- [ ] Run assembleDebug, testDebugUnitTest, lintDebug, connectedDebugAndroidTest when a device is available.
-- [ ] Request independent review, address concrete findings, commit and push the feature branch with a reviewable PR.
+- [x] Replace outdated screenshots/docs; list real team names without invented contributions.
+- [x] Run assembleDebug, testDebugUnitTest, lintDebug, connectedDebugAndroidTest when a device is available.
+- [x] Request independent review, address concrete findings, commit and push the feature branch with a reviewable PR.
