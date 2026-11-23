@@ -1,6 +1,6 @@
 package com.excuselab.app.feature
 
-import com.excuselab.app.data.repository.InMemoryExcuseRepository
+import com.excuselab.app.data.repository.OfflineExcuseRepository
 import com.excuselab.app.domain.model.ExcuseRecord
 import com.excuselab.app.domain.model.GeneratedExcuse
 import com.excuselab.app.domain.model.ThemeMode
@@ -9,6 +9,7 @@ import com.excuselab.app.feature.favorites.FavoritesViewModel
 import com.excuselab.app.feature.history.HistoryViewModel
 import com.excuselab.app.feature.home.HomeViewModel
 import com.excuselab.app.feature.settings.SettingsViewModel
+import com.excuselab.app.testing.FakeExcuseDao
 import com.excuselab.app.testing.FakePreferencesRepository
 import com.excuselab.app.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -32,7 +33,7 @@ class CollectionsViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private var clock = 0L
-    private val repository = InMemoryExcuseRepository { clock }
+    private val repository = OfflineExcuseRepository(FakeExcuseDao()) { clock }
     private val preferences = FakePreferencesRepository()
 
     private suspend fun save(text: String, at: Long = clock): Long {
