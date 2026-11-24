@@ -2,7 +2,8 @@ ExcuseLab
 
 Offline Android app that makes up excuses. Pick a situation, a tone and how
 absurd it should be, press generate. Good ones go to favorites, the rest
-stay in history. No internet needed, the texts come from local templates.
+stay in history. Excuses come from local templates and work offline, the
+only network call is the current temperature from open-meteo.com.
 
 Team: Tileuzhan Sairanbek, Alpamys Naukan, Nurdaulet Berdikul
 
