@@ -9,10 +9,14 @@ import com.excuselab.app.domain.model.ExcuseRecord
 import com.excuselab.app.domain.model.Tone
 import com.excuselab.app.domain.repository.ExcuseRepository
 import com.excuselab.app.domain.repository.PreferencesRepository
+import com.excuselab.app.domain.repository.WeatherRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 data class HomeUiState(
@@ -23,9 +27,16 @@ data class HomeUiState(
     val absurdity: Int = Absurdity.DEFAULT,
 )
 
+sealed interface WeatherState {
+    data object Loading : WeatherState
+    data class Ready(val celsius: Double) : WeatherState
+    data object Error : WeatherState
+}
+
 class HomeViewModel(
     excuseRepository: ExcuseRepository,
     preferencesRepository: PreferencesRepository,
+    private val weatherRepository: WeatherRepository,
     private val random: Random = Random.Default,
 ) : ViewModel() {
 
@@ -38,6 +49,32 @@ class HomeViewModel(
         HomeUiState(latest = latest, favoriteCount = favorites.size, tone = tone, absurdity = absurdity)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
+    private val _weather = MutableStateFlow<WeatherState>(WeatherState.Loading)
+    val weather: StateFlow<WeatherState> = _weather
+
+    init {
+        refreshWeather()
+    }
+
+    fun refreshWeather() {
+        _weather.value = WeatherState.Loading
+        viewModelScope.launch {
+            _weather.value = try {
+                WeatherState.Ready(weatherRepository.currentTemperature(LATITUDE, LONGITUDE))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                WeatherState.Error
+            }
+        }
+    }
+
     /** Picks the situation for the "Surprise me" action. */
     fun surpriseCategory(): Category = Categories.all.random(random)
+
+    private companion object {
+        // Astana
+        const val LATITUDE = 51.17
+        const val LONGITUDE = 71.43
+    }
 }

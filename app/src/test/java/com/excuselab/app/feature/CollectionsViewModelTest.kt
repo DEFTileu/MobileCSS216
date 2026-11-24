@@ -8,9 +8,11 @@ import com.excuselab.app.domain.model.Tone
 import com.excuselab.app.feature.favorites.FavoritesViewModel
 import com.excuselab.app.feature.history.HistoryViewModel
 import com.excuselab.app.feature.home.HomeViewModel
+import com.excuselab.app.feature.home.WeatherState
 import com.excuselab.app.feature.settings.SettingsViewModel
 import com.excuselab.app.testing.FakeExcuseDao
 import com.excuselab.app.testing.FakePreferencesRepository
+import com.excuselab.app.testing.FakeWeatherRepository
 import com.excuselab.app.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -121,7 +123,7 @@ class CollectionsViewModelTest {
         save("older", at = 1)
         val latest = save("latest", at = 2)
         repository.setFavorite(latest, true)
-        val viewModel = HomeViewModel(repository, preferences)
+        val viewModel = HomeViewModel(repository, preferences, FakeWeatherRepository())
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
 
         val state = viewModel.uiState.value
@@ -129,6 +131,20 @@ class CollectionsViewModelTest {
         assertEquals(1, state.favoriteCount)
         assertEquals(8, state.categories.size)
         assertNotNull(viewModel.surpriseCategory())
+    }
+
+    @Test
+    fun homeShowsTemperature() = runTest {
+        val viewModel = HomeViewModel(repository, preferences, FakeWeatherRepository(celsius = -3.4))
+
+        assertEquals(WeatherState.Ready(-3.4), viewModel.weather.value)
+    }
+
+    @Test
+    fun homeShowsWeatherErrorWhenRequestFails() = runTest {
+        val viewModel = HomeViewModel(repository, preferences, FakeWeatherRepository(fail = true))
+
+        assertEquals(WeatherState.Error, viewModel.weather.value)
     }
 
     @Test

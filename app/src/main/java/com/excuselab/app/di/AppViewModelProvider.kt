@@ -18,7 +18,7 @@ import com.excuselab.app.feature.settings.SettingsViewModel
 /** Creates every ViewModel with its dependencies from [AppContainer]. */
 object AppViewModelProvider {
     val Factory: ViewModelProvider.Factory = viewModelFactory {
-        initializer { HomeViewModel(container().excuseRepository, container().preferencesRepository) }
+        initializer { HomeViewModel(container().excuseRepository, container().preferencesRepository, container().weatherRepository) }
         initializer { CategoryViewModel(createSavedStateHandle(), container().preferencesRepository) }
         initializer { GeneratorViewModel(createSavedStateHandle(), container().excuseRepository, container().generator) }
         initializer { FavoritesViewModel(container().excuseRepository) }
