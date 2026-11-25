@@ -127,7 +127,8 @@ fun WeatherCard(
                 is WeatherState.Ready -> {
                     Text("${state.celsius.roundToInt()}°C", style = MaterialTheme.typography.headlineMedium)
                 }
-                else -> Text("Weather is not available right now.")
+                WeatherState.Empty -> Text("No current weather data is available.")
+                WeatherState.Error -> Text("Could not load the weather.")
             }
         }
     }
