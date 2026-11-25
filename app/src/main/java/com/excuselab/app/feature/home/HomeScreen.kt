@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -31,9 +32,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import kotlin.math.roundToInt
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlin.math.roundToInt
 import com.excuselab.app.core.components.ExcuseLabTopBar
 import com.excuselab.app.core.designsystem.ExcuseLabTheme
 import com.excuselab.app.di.AppViewModelProvider
@@ -126,9 +127,16 @@ fun WeatherCard(
                 }
                 is WeatherState.Ready -> {
                     Text("${state.celsius.roundToInt()}°C", style = MaterialTheme.typography.headlineMedium)
+                    Text(
+                        if (state.celsius <= 0) "Freezing outside, a classic reason to be late."
+                        else "Nice weather, so the excuse has to be creative.",
+                    )
                 }
                 WeatherState.Empty -> Text("No current weather data is available.")
-                WeatherState.Error -> Text("Could not load the weather.")
+                WeatherState.Error -> {
+                    Text("Could not load the weather.")
+                    TextButton(onClick = onRetry) { Text("Retry") }
+                }
             }
         }
     }
@@ -155,6 +163,14 @@ fun SituationCard(
             Spacer(modifier = Modifier.height(4.dp))
             Text(text = category.description, style = MaterialTheme.typography.bodyMedium)
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun WeatherCardPreview() {
+    ExcuseLabTheme {
+        WeatherCard(state = WeatherState.Ready(-3.4), onRetry = {})
     }
 }
 
