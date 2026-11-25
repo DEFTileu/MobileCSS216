@@ -19,6 +19,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
@@ -118,6 +119,11 @@ fun WeatherCard(
             Text("Weather in Astana", style = MaterialTheme.typography.titleSmall)
             Spacer(Modifier.height(8.dp))
             when (state) {
+                WeatherState.Loading -> {
+                    Text("Loading weather…")
+                    Spacer(Modifier.height(8.dp))
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                }
                 is WeatherState.Ready -> {
                     Text("${state.celsius.roundToInt()}°C", style = MaterialTheme.typography.headlineMedium)
                 }
