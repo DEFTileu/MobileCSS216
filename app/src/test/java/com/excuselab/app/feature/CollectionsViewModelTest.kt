@@ -144,6 +144,45 @@ class CollectionsViewModelTest {
     }
 
     @Test
+    fun homeShowsWeatherErrorWhenRequestFails() = runTest {
+        val viewModel = HomeViewModel(repository, preferences, FakeWeatherRepository(fail = true))
+
+        assertEquals(WeatherState.Error, viewModel.weather.value)
+    }
+
+    @Test
+    fun homeShowsEmptyWhenApiHasNoTemperature() = runTest {
+        val weather = object : WeatherRepository {
+            override suspend fun currentTemperature(latitude: Double, longitude: Double): Double? = null
+        }
+        val viewModel = HomeViewModel(repository, preferences, weather)
+
+        assertEquals(WeatherState.Empty, viewModel.weather.value)
+    }
+
+    @Test
+    fun homeRetryShowsLoadingThenTemperature() = runTest {
+        val result = CompletableDeferred<Double>()
+        var requests = 0
+        val weather = object : WeatherRepository {
+            override suspend fun currentTemperature(latitude: Double, longitude: Double): Double {
+                if (++requests == 1) throw IOException("offline")
+                return result.await()
+            }
+        }
+        val viewModel = HomeViewModel(repository, preferences, weather)
+        assertEquals(WeatherState.Error, viewModel.weather.value)
+
+        viewModel.refreshWeather()
+        viewModel.refreshWeather()
+        assertEquals(WeatherState.Loading, viewModel.weather.value)
+        assertEquals(2, requests)
+
+        result.complete(0.0)
+        assertEquals(WeatherState.Ready(0.0), viewModel.weather.value)
+    }
+
+    @Test
     fun settingsChangesThemeAndClearsData() = runTest {
         val id = save("bye")
         repository.setFavorite(id, true)
