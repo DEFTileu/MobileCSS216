@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.excuselab.app.core.components.ExcuseLabTopBar
@@ -50,6 +51,7 @@ fun HomeScreen(
     viewModel: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val weather by viewModel.weather.collectAsStateWithLifecycle()
     Scaffold(
         topBar = {
             ExcuseLabTopBar(title = "ExcuseLab", onBack = null) {
@@ -81,6 +83,7 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text("Surprise me") }
             }
+            item { WeatherCard(weather, onRetry = viewModel::refreshWeather) }
             state.latest?.let { latest ->
                 item {
                     OutlinedCard(onClick = { onExcuseClick(latest.id) }, modifier = Modifier.fillMaxWidth()) {
@@ -103,6 +106,26 @@ fun HomeScreen(
     }
 }
 
+
+@Composable
+fun WeatherCard(
+    state: WeatherState,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedCard(modifier = modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Text("Weather in Astana", style = MaterialTheme.typography.titleSmall)
+            Spacer(Modifier.height(8.dp))
+            when (state) {
+                is WeatherState.Ready -> {
+                    Text("${state.celsius.roundToInt()}°C", style = MaterialTheme.typography.headlineMedium)
+                }
+                else -> Text("Weather is not available right now.")
+            }
+        }
+    }
+}
 
 @Composable
 fun SituationCard(
