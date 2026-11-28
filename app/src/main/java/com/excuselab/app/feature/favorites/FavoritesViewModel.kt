@@ -46,4 +46,24 @@ class FavoritesViewModel(
     fun undoRemove(record: ExcuseRecord) {
         viewModelScope.launch { repository.restore(record.copy(isFavorite = true)) }
     }
+
+    fun startExport(): Boolean {
+        val favorites = uiState.value.favorites
+        if (_isExporting.value || favorites.isEmpty()) return false
+        pendingExport = favoritesText(favorites)
+        _isExporting.value = true
+        return true
+    }
+
+    fun cancelExport() {
+        pendingExport = null
+        _isExporting.value = false
+    }
 }
+
+internal fun favoritesText(favorites: List<ExcuseRecord>): String =
+    favorites.withIndex().joinToString(
+        separator = "\n\n",
+        prefix = "ExcuseLab favorites (${favorites.size})\n\n",
+        postfix = "\n",
+    ) { (index, excuse) -> "${index + 1}. ${excuse.text}" }
