@@ -12,10 +12,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.IOException
+import java.io.OutputStream
 
 data class FavoritesUiState(
     val isLoading: Boolean = true,
@@ -58,6 +62,20 @@ class FavoritesViewModel(
     fun cancelExport() {
         pendingExport = null
         _isExporting.value = false
+    }
+
+    fun export(open: () -> OutputStream?) {
+        val snapshot = pendingExport
+        pendingExport = null
+        _isExporting.value = true
+        viewModelScope.launch {
+            val text = snapshot ?: favoritesText(uiState.first { !it.isLoading }.favorites)
+            withContext(ioDispatcher) {
+                (open() ?: throw IOException("No output stream")).use { it.write(text.toByteArray(Charsets.UTF_8)) }
+            }
+            _isExporting.value = false
+            _messages.send("Favorites exported")
+        }
     }
 }
 
