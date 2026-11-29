@@ -103,6 +103,19 @@ class CollectionsViewModelTest {
     }
 
     @Test
+    fun exportCannotStartTwice() = runTest {
+        repository.setFavorite(save("first"), true)
+        val second = save("second", at = 1)
+        repository.setFavorite(second, true)
+        val viewModel = FavoritesViewModel(repository, UnconfinedTestDispatcher(testScheduler))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        assertTrue(viewModel.startExport())
+        assertFalse(viewModel.startExport())
+        viewModel.cancelExport()
+    }
+
+    @Test
     fun historyGroupsByDayNewestFirst() = runTest {
         val day = 86_400_000L
         save("old", at = 0)
