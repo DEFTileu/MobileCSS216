@@ -27,6 +27,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -79,6 +80,26 @@ class CollectionsViewModelTest {
         assertEquals(id, restored.id)
         assertEquals("only a favorite", restored.text)
         assertFalse(restored.inHistory)
+    }
+
+    @Test
+    fun exportWritesTheListSnapshottedOnClick() = runTest {
+        repository.setFavorite(save("first"), true)
+        val second = save("second", at = 1)
+        repository.setFavorite(second, true)
+        val viewModel = FavoritesViewModel(repository, UnconfinedTestDispatcher(testScheduler))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        val messages = mutableListOf<String>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.messages.collect { messages += it } }
+
+        assertTrue(viewModel.startExport())
+        viewModel.remove(second)
+        val file = ByteArrayOutputStream()
+        viewModel.export { file }
+
+        assertEquals("ExcuseLab favorites (2)\n\n1. second\n\n2. first\n", file.toString(Charsets.UTF_8.name()))
+        assertEquals(listOf("Favorites exported"), messages)
+        assertFalse(viewModel.isExporting.value)
     }
 
     @Test
