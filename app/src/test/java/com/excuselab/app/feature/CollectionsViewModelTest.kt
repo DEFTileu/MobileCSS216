@@ -116,6 +116,22 @@ class CollectionsViewModelTest {
     }
 
     @Test
+    fun cancelExportUnlocksIt() = runTest {
+        repository.setFavorite(save("only"), true)
+        val viewModel = FavoritesViewModel(repository, UnconfinedTestDispatcher(testScheduler))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        val messages = mutableListOf<String>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.messages.collect { messages += it } }
+
+        assertTrue(viewModel.startExport())
+        viewModel.cancelExport()
+        assertFalse(viewModel.isExporting.value)
+        assertTrue(messages.isEmpty())
+        assertTrue(viewModel.startExport())
+        viewModel.cancelExport()
+    }
+
+    @Test
     fun historyGroupsByDayNewestFirst() = runTest {
         val day = 86_400_000L
         save("old", at = 0)
