@@ -1,5 +1,6 @@
 package com.excuselab.app.feature.favorites
 
+import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -76,7 +77,12 @@ fun FavoritesScreen(
                             onClick = {
                                 menuOpen = false
                                 if (viewModel.startExport()) {
-                                    exportLauncher.launch("excuselab-favorites.txt")
+                                    try {
+                                        exportLauncher.launch("excuselab-favorites.txt")
+                                    } catch (e: ActivityNotFoundException) {
+                                        viewModel.cancelExport()
+                                        scope.launch { snackbar.showSnackbar("Couldn't export favorites") }
+                                    }
                                 }
                             },
                         )
