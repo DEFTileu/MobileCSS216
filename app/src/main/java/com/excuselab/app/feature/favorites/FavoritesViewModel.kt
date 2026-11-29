@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.excuselab.app.domain.model.ExcuseRecord
 import com.excuselab.app.domain.repository.ExcuseRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -69,12 +70,19 @@ class FavoritesViewModel(
         pendingExport = null
         _isExporting.value = true
         viewModelScope.launch {
-            val text = snapshot ?: favoritesText(uiState.first { !it.isLoading }.favorites)
-            withContext(ioDispatcher) {
-                (open() ?: throw IOException("No output stream")).use { it.write(text.toByteArray(Charsets.UTF_8)) }
+            val exported = try {
+                val text = snapshot ?: favoritesText(uiState.first { !it.isLoading }.favorites)
+                withContext(ioDispatcher) {
+                    (open() ?: throw IOException("No output stream")).use { it.write(text.toByteArray(Charsets.UTF_8)) }
+                }
+                true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                false
             }
             _isExporting.value = false
-            _messages.send("Favorites exported")
+            _messages.send(if (exported) "Favorites exported" else "Couldn't export favorites")
         }
     }
 }
