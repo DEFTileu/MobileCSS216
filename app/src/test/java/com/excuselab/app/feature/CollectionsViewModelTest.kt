@@ -146,6 +146,15 @@ class CollectionsViewModelTest {
     }
 
     @Test
+    fun exportIsUnavailableWithoutFavorites() = runTest {
+        val viewModel = FavoritesViewModel(repository, UnconfinedTestDispatcher(testScheduler))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        assertFalse(viewModel.startExport())
+        assertFalse(viewModel.isExporting.value)
+    }
+
+    @Test
     fun historyGroupsByDayNewestFirst() = runTest {
         val day = 86_400_000L
         save("old", at = 0)
