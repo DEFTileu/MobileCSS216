@@ -132,6 +132,20 @@ class CollectionsViewModelTest {
     }
 
     @Test
+    fun exportReportsWriteFailure() = runTest {
+        repository.setFavorite(save("only"), true)
+        val viewModel = FavoritesViewModel(repository, UnconfinedTestDispatcher(testScheduler))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        val messages = mutableListOf<String>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.messages.collect { messages += it } }
+
+        assertTrue(viewModel.startExport())
+        viewModel.export { throw IOException("disk full") }
+        assertEquals(listOf("Couldn't export favorites"), messages)
+        assertFalse(viewModel.isExporting.value)
+    }
+
+    @Test
     fun historyGroupsByDayNewestFirst() = runTest {
         val day = 86_400_000L
         save("old", at = 0)
