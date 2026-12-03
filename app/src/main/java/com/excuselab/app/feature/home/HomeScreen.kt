@@ -21,6 +21,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -50,6 +51,7 @@ fun HomeScreen(
     onFavoritesClick: () -> Unit,
     onHistoryClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    onCameraClick: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -84,6 +86,7 @@ fun HomeScreen(
                     onClick = { onSurprise(viewModel.surpriseCategory(), state.tone, state.absurdity) },
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text("Surprise me") }
+                OutlinedButton(onClick = onCameraClick, modifier = Modifier.fillMaxWidth()) { Text("Camera") }
             }
             item { WeatherCard(weather, onRetry = viewModel::refreshWeather) }
             state.latest?.let { latest ->

@@ -7,6 +7,7 @@ object Destinations {
     const val FAVORITES = "favorites"
     const val HISTORY = "history"
     const val SETTINGS = "settings"
+    const val CAMERA = "camera"
 
     const val ARG_CATEGORY_ID = "categoryId"
     const val ARG_TONE = "tone"

@@ -10,6 +10,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.excuselab.app.feature.camera.CameraScreen
 import com.excuselab.app.feature.category.CategoryScreen
 import com.excuselab.app.feature.favorites.FavoritesScreen
 import com.excuselab.app.feature.generator.GeneratorScreen
@@ -50,6 +51,7 @@ fun ExcuseLabNavHost(
                 onFavoritesClick = { navController.navigate(Destinations.FAVORITES) { launchSingleTop = true } },
                 onHistoryClick = { navController.navigate(Destinations.HISTORY) { launchSingleTop = true } },
                 onSettingsClick = { navController.navigate(Destinations.SETTINGS) { launchSingleTop = true } },
+                onCameraClick = { navController.navigate(Destinations.CAMERA) { launchSingleTop = true } },
             )
         }
         composable(
@@ -93,6 +95,9 @@ fun ExcuseLabNavHost(
         }
         composable(Destinations.SETTINGS) {
             SettingsScreen(onBack = back)
+        }
+        composable(Destinations.CAMERA) {
+            CameraScreen(onBack = back)
         }
     }
 }
